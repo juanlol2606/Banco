@@ -1,0 +1,166 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+  body {
+    background-color: #080c14;
+    color: #f1f5f9;
+    font-family: 'Geist', system-ui, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  :root {
+    --scrollbar-thumb: #1e2a3a;
+    --scrollbar-track: transparent;
+  }
+
+  * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); }
+  *::-webkit-scrollbar { width: 5px; height: 5px; }
+  *::-webkit-scrollbar-track { background: transparent; }
+  *::-webkit-scrollbar-thumb { background: #1e2a3a; border-radius: 99px; }
+  *::-webkit-scrollbar-thumb:hover { background: #263347; }
+}
+
+@layer components {
+
+  /* ── Cards ─────────────────────────────────────────────────────── */
+  .card {
+    @apply bg-surface-1 border border-border rounded-xl p-5;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  }
+  .card-hover {
+    @apply card transition-all duration-200 hover:border-border-strong hover:shadow-card-hover;
+  }
+
+  /* ── Buttons ────────────────────────────────────────────────────── */
+  .btn {
+    @apply inline-flex items-center gap-2 font-medium rounded-lg transition-all duration-150 text-sm select-none;
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50;
+  }
+  .btn-sm   { @apply btn px-3 py-1.5 text-xs; }
+  .btn-md   { @apply btn px-4 py-2; }
+  .btn-lg   { @apply btn px-5 py-2.5 text-base; }
+
+  .btn-primary {
+    @apply btn-md bg-gradient-accent text-white font-semibold;
+    @apply hover:opacity-90 active:scale-[0.98] shadow-glow-blue;
+  }
+  .btn-secondary {
+    @apply btn-md bg-surface-3 text-text-secondary border border-border;
+    @apply hover:bg-surface-4 hover:text-text-primary hover:border-border-strong active:scale-[0.98];
+  }
+  .btn-ghost {
+    @apply btn-md bg-transparent text-text-secondary;
+    @apply hover:bg-surface-3 hover:text-text-primary;
+  }
+  .btn-danger {
+    @apply btn-md bg-danger/10 text-danger-text border border-danger/20;
+    @apply hover:bg-danger/20 hover:border-danger/40 active:scale-[0.98];
+  }
+  .btn-success {
+    @apply btn-md bg-success/10 text-success-text border border-success/20;
+    @apply hover:bg-success/20;
+  }
+
+  /* ── Inputs ─────────────────────────────────────────────────────── */
+  .input {
+    @apply w-full bg-surface-2 border border-border rounded-lg px-3 py-2 text-sm text-text-primary;
+    @apply placeholder:text-text-disabled transition-colors duration-150;
+    @apply focus:outline-none focus:border-accent/60 focus:ring-1 focus:ring-accent/20;
+  }
+  .input:hover:not(:focus) { @apply border-border-strong; }
+  .label { @apply block text-xs font-medium text-text-secondary mb-1.5; }
+  .input-group { @apply space-y-1; }
+
+  /* ── Badges / Status ────────────────────────────────────────────── */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium;
+  }
+  .badge::before { content: ''; @apply w-1.5 h-1.5 rounded-full inline-block; }
+
+  .badge-green  { @apply badge bg-success-dim  text-success-text;  }
+  .badge-green::before  { @apply bg-success-text; }
+  .badge-yellow { @apply badge bg-warning-dim  text-warning-text;  }
+  .badge-yellow::before { @apply bg-warning-text; }
+  .badge-red    { @apply badge bg-danger-dim   text-danger-text;   }
+  .badge-red::before    { @apply bg-danger-text; }
+  .badge-blue   { @apply badge bg-info-dim     text-info-text;     }
+  .badge-blue::before   { @apply bg-info-text; }
+
+  /* ── Table ──────────────────────────────────────────────────────── */
+  .table-wrap   { @apply overflow-hidden rounded-xl border border-border; }
+  .table-th     {
+    @apply text-left text-[11px] font-semibold text-text-muted uppercase tracking-widest px-4 py-3;
+    @apply bg-surface-2 border-b border-border;
+  }
+  .table-td     { @apply px-4 py-3 text-sm text-text-secondary; }
+  .table-row    {
+    @apply border-b border-border/60 transition-colors duration-100;
+    @apply hover:bg-surface-2;
+  }
+  .table-row:last-child { @apply border-b-0; }
+
+  /* ── Stat card ──────────────────────────────────────────────────── */
+  .stat-card {
+    @apply bg-surface-2 rounded-xl p-4 border border-border flex flex-col gap-3;
+  }
+
+  /* ── Page header ────────────────────────────────────────────────── */
+  .page-header  { @apply flex items-center justify-between mb-6; }
+  .page-title   { @apply text-lg font-semibold text-text-primary; }
+  .page-sub     { @apply text-sm text-text-muted mt-0.5; }
+
+  /* ── Section label ──────────────────────────────────────────────── */
+  .section-label {
+    @apply text-[10px] font-bold text-text-disabled uppercase tracking-[0.12em] px-3 mb-1 mt-5 first:mt-1;
+  }
+
+  /* ── Divider ────────────────────────────────────────────────────── */
+  .divider { @apply border-t border-border my-4; }
+
+  /* ── Nav item ───────────────────────────────────────────────────── */
+  .nav-item {
+    @apply flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-150;
+    @apply text-text-muted hover:text-text-primary hover:bg-surface-3 cursor-pointer;
+  }
+  .nav-item.active {
+    @apply bg-accent-subtle text-accent-glow border border-accent-border;
+  }
+  .nav-item-icon {
+    @apply w-4 h-4 flex-shrink-0 opacity-70;
+  }
+  .nav-item.active .nav-item-icon { @apply opacity-100; }
+
+  /* ── Skeleton ───────────────────────────────────────────────────── */
+  .skeleton {
+    @apply rounded bg-surface-3;
+    background: linear-gradient(90deg, #131929 25%, #182030 50%, #131929 75%);
+    background-size: 400px 100%;
+    animation: shimmer 1.6s infinite;
+  }
+}
+
+/* ── Modals ─────────────────────────────────────────────────────────── */
+.modal-backdrop {
+  @apply fixed inset-0 z-50 flex items-center justify-center p-4;
+  background: rgba(4, 6, 12, 0.85);
+  backdrop-filter: blur(6px);
+}
+.modal-box {
+  @apply bg-surface-1 border border-border rounded-2xl w-full shadow-modal animate-fade-up;
+  max-width: 520px;
+}
+
+/* ── Fade animations ────────────────────────────────────────────────── */
+.fade-up  { animation: fadeUp  0.2s ease-out; }
+.fade-in  { animation: fadeIn  0.15s ease-out; }
+
+@keyframes fadeUp  { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }

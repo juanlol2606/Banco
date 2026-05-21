@@ -1,0 +1,117 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "sqlserver"
+}
+
+model cliente {
+  id               Int        @id(map: "PK__cliente__3213E83F43715879") @default(autoincrement())
+  tipo_documento   String     @db.VarChar(10)
+  num_documento    String     @db.VarChar(20)
+  nombre_cliente   String     @db.VarChar(100)
+  apellido         String     @db.VarChar(100)
+  email            String     @db.VarChar(150)
+  telefono         String?    @db.VarChar(20)
+  ciudad           String?    @db.VarChar(80)
+  fecha_nacimiento DateTime?  @db.Date
+  fecha_registro   DateTime?  @default(now(), map: "DF__cliente__fecha_r__37A5467C") @db.DateTime
+  activo           Boolean?   @default(true, map: "DF__cliente__activo__38996AB5")
+  cuenta           cuenta[]
+  prestamo         prestamo[]
+}
+
+model cuenta {
+  id                                                Int           @id(map: "PK__cuenta__3213E83FAFAD9D39") @default(autoincrement())
+  num_cuenta                                        String        @db.VarChar(20)
+  tipo_cuenta                                       String        @db.VarChar(20)
+  saldo                                             Decimal       @db.Decimal(18, 2)
+  moneda                                            String        @default("COP", map: "DF__cuenta__moneda__3E52440B") @db.Char(3)
+  tasa_interes                                      Decimal?      @db.Decimal(5, 3)
+  fecha_apertura                                    DateTime?     @default(now(), map: "DF__cuenta__fecha_ap__3F466844") @db.DateTime
+  estado                                            String        @default("Activa", map: "DF__cuenta__estado__403A8C7D") @db.VarChar(20)
+  cliente_id                                        Int
+  cliente                                           cliente       @relation(fields: [cliente_id], references: [id], onUpdate: NoAction, map: "FK__cuenta__cliente___412EB0B6")
+  tarjeta                                           tarjeta[]
+  transaccion_transaccion_cuenta_origen_idTocuenta  transaccion[] @relation("transaccion_cuenta_origen_idTocuenta")
+  transaccion_transaccion_cuenta_destino_idTocuenta transaccion[] @relation("transaccion_cuenta_destino_idTocuenta")
+}
+
+model empleado {
+  id              Int           @id(map: "PK__empleado__3213E83FA955958D") @default(autoincrement())
+  num_documento   String        @db.VarChar(20)
+  nombre_empleado String        @db.VarChar(100)
+  apellido        String        @db.VarChar(100)
+  cargo           String        @db.VarChar(50)
+  email_corp      String        @db.VarChar(150)
+  sucursal        String?       @db.VarChar(100)
+  fecha_ingreso   DateTime      @db.Date
+  estado          String?       @default("Activo", map: "DF__empleado__estado__3B75D760") @db.VarChar(20)
+  prestamo        prestamo[]
+  transaccion     transaccion[]
+}
+
+model pago_prestamo {
+  id             Int          @id(map: "PK__pago_pre__3213E83F8B22445D") @default(autoincrement())
+  num_cuota      Int
+  monto_capital  Decimal      @db.Decimal(18, 2)
+  monto_interes  Decimal      @db.Decimal(18, 2)
+  total_pagado   Decimal      @db.Decimal(18, 2)
+  fecha_pago     DateTime?    @default(now(), map: "DF__pago_pres__fecha__5441852A") @db.DateTime
+  en_mora        Boolean?     @default(false, map: "DF__pago_pres__en_mo__5535A963")
+  prestamo_id    Int
+  transaccion_id Int?
+  prestamo       prestamo     @relation(fields: [prestamo_id], references: [id], onUpdate: NoAction, map: "FK__pago_pres__prest__5535A963")
+  transaccion    transaccion? @relation(fields: [transaccion_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK__pago_pres__trans__5629CD9C")
+}
+
+model prestamo {
+  id                Int             @id(map: "PK__prestamo__3213E83FF294EDE9") @default(autoincrement())
+  tipo_prestamo     String          @db.VarChar(30)
+  monto_original    Decimal         @db.Decimal(18, 2)
+  saldo_pendiente   Decimal         @db.Decimal(18, 2)
+  tasa_interes      Decimal         @db.Decimal(5, 4)
+  num_cuotas        Int
+  cuota_mensual     Decimal         @db.Decimal(18, 2)
+  fecha_aprobacion  DateTime        @db.Date
+  fecha_primer_pago DateTime        @db.Date
+  estado            String          @default("Activo", map: "DF__prestamo__estado__4F7CD00D") @db.VarChar(20)
+  cliente_id        Int
+  empleado_id       Int?
+  pago_prestamo     pago_prestamo[]
+  cliente           cliente         @relation(fields: [cliente_id], references: [id], onUpdate: NoAction, map: "FK__prestamo__client__4F7CD00D")
+  empleado          empleado?       @relation(fields: [empleado_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK__prestamo__emplea__5070F446")
+}
+
+model tarjeta {
+  id                Int      @id(map: "PK__tarjeta__3213E83F38015DE9") @default(autoincrement())
+  num_tarjeta       String   @db.VarChar(16)
+  tipo_tarjeta      String   @db.VarChar(10)
+  marca             String   @db.VarChar(20)
+  fecha_expedicion  DateTime @db.Date
+  fecha_vencimiento DateTime @db.Date
+  cupo_credito      Decimal? @db.Decimal(18, 2)
+  cupo_disponible   Decimal? @db.Decimal(18, 2)
+  estado            String   @default("Activa", map: "DF__tarjeta__estado__4BAC3F29") @db.VarChar(20)
+  cuenta_id         Int
+  cuenta            cuenta   @relation(fields: [cuenta_id], references: [id], onUpdate: NoAction, map: "FK__tarjeta__cuenta___4BAC3F29")
+}
+
+model transaccion {
+  id                                           Int             @id(map: "PK__transacc__3213E83FE2420FE9") @default(autoincrement())
+  tipo                                         String          @db.VarChar(30)
+  monto                                        Decimal         @db.Decimal(18, 2)
+  descripcion                                  String?         @db.VarChar(250)
+  fecha_transaccion                            DateTime?       @default(now(), map: "DF__transacci__fecha__440B1D61") @db.DateTime
+  estado                                       String          @default("Completada", map: "DF__transacci__estad__44FF419A") @db.VarChar(20)
+  cuenta_origen_id                             Int?
+  cuenta_destino_id                            Int?
+  empleado_id                                  Int?
+  pago_prestamo                                pago_prestamo[]
+  cuenta_transaccion_cuenta_origen_idTocuenta  cuenta?         @relation("transaccion_cuenta_origen_idTocuenta", fields: [cuenta_origen_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK__transacci__cuent__45F365D3")
+  cuenta_transaccion_cuenta_destino_idTocuenta cuenta?         @relation("transaccion_cuenta_destino_idTocuenta", fields: [cuenta_destino_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK__transacci__cuent__46E78A0C")
+  empleado                                     empleado?       @relation(fields: [empleado_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "FK__transacci__emple__47DBAE45")
+}
